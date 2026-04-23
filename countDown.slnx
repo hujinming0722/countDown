@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="countDown/countDown.vcxproj" Id="89c7354e-4887-444f-a939-43818f01b974" />
+</Solution>

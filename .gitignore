@@ -39,3 +39,19 @@
 
 # debug information files
 *.dwo
+
+# Visual Studio 缓存
+.vs/
+out/
+bin/
+obj/
+
+# 编辑器/系统文件
+*.user
+*.suo
+*.vsconfig
+Thumbs.db
+
+# 日志/包
+packages/
+*.log
