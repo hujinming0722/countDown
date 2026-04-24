@@ -29,7 +29,7 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 const char* typeOf[] = { (const char*)u8"文字居左",(const char*)u8"文字居右",(const char*)u8"文字居中" };
 int typeOfBeforeTextCorretAtSetting = GettypeOfBeforeTextCorret();
-
+int typeOfTimeTextCorretAtSetting = GettypeOfTimeTextCorret();
 
 // Main code
 int main(int, char**)
@@ -214,7 +214,39 @@ int main(int, char**)
             GetDisplayFormat(format, 256);
 
             // 直接绘制富文本时间！支持 <c=red> <size=2> 等格式
-            DrawRichTextTime(format, days, hours, mins, secs, 0);
+            
+
+            // 倒计时居左
+            int typeOfTimeTextCorret = GettypeOfTimeTextCorret();
+            if (typeOfTimeTextCorret == 0)
+            {
+                DrawRichTextTime(format, days, hours, mins, secs, 0);
+            }
+            // 倒计时居中
+            else if (typeOfTimeTextCorret == 2)
+            {
+                ImVec2 winSize = ImGui::GetWindowSize();
+                float windowWidth = winSize.x;
+                float textWidth = GetRichTextWidth(format);
+                float centerX = (windowWidth - textWidth) * 0.5f;
+                DrawRichTextTime(format, days, hours, mins, secs, centerX);
+                //std::cout << centerX << std::endl;
+            }
+            // 倒计时居右
+            else if (typeOfTimeTextCorret == 1)
+            {
+                // 获得可用区域（不会让窗口变长）
+                float availW = ImGui::GetContentRegionAvail().x;
+                float textW = GetRichTextWidth(format);
+
+                // 真正的居右位置
+                float rightX = availW - textW;
+
+                // 防止负数（关键！）
+                if (rightX < 0) rightX = 0;
+                DrawRichTextTime(format, days, hours, mins, secs, rightX);
+            
+            }
 
             // ============ 右键菜单
             if (ImGui::IsMouseClicked(1) && !showSettings)
@@ -263,6 +295,7 @@ int main(int, char**)
                         ImGui::InputInt((const char*)u8"分", &mi);
                         ImGui::InputInt((const char*)u8"秒", &s);
                         ImGui::InputText((const char*)u8"显示格式", fmt, sizeof(fmt));
+                        ImGui::Combo((const char*)u8"时间显示格式", &typeOfTimeTextCorretAtSetting, typeOf, 3);
                     ImGui::Text((const char*)u8"倒计时标题设置");
                     
                         ImGui::Combo((const char*)u8"标题显示格式",&typeOfBeforeTextCorretAtSetting,typeOf,3);
@@ -284,6 +317,9 @@ int main(int, char**)
                         char typeBuf[16];
                         sprintf_s(typeBuf, "%d", typeOfBeforeTextCorretAtSetting); // 数字转字符串
                         WritePrivateProfileStringA("displayFormat", "typeOfBeforeTextCorret", typeBuf, iniPath);
+                        char typeBuf2[16];
+                        sprintf_s(typeBuf2, "%d", typeOfTimeTextCorretAtSetting); // 数字转字符串
+                        WritePrivateProfileStringA("displayFormat", "typeOfTimeTextCorret", typeBuf2, iniPath);
                         showSettings = false;
                         firstLoad = true;
                     }

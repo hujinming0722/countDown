@@ -37,8 +37,9 @@ static void EnsureConfigExists()
                 "Min=59\r\n"
                 "Sec=59\r\n"
                 "[displayFormat]\r\n"
+                "typeOfTimeTextCorret=0 \r\n"
                 "TimeFormat=%d\xe6\x97\xa5 %02d\xe5\xb0\x8f\xe6\x97\xb6 %02d\xe5\x88\x86\xe9\x92\x9f %02d\xe7\xa7\x92\r\n"
-                "textBeforeCountDown=<c=white>\xE8\xAF\xB7\xE5</c> <c=red><size=2>\x8F\xB3\xE9\x94\xAE\xE5\x8D</size></c> <c=white>\x95\xE5\x87\xBB\xE6\xAD\xA4\xE5\xA4\x84\xE5\xB9\xB6\xE7\x82\xB9\xE5\x87\xBB\xE8\xAE\xBE\xE7\xBD\xAE\xE6\x9D\xA5\xE4\xBF\xAE\xE6\x94\xB9\xE6\xAD\xA4\xE6\x96\x87\xE6\x9C\xAC</c> \r\n"
+                "textBeforeCountDown = <c = white>\xE8\xAF\xB7< / c> <c = red><size = 2>\xE7\x82\xB9\xE5\x87\xBB< / size>< / c> <c = white>\xE6\xAD\xA4\xE5\xA4\x84\xE5\xB9\xB6\xE7\x82\xB9\xE5\x87\xBB\xE8\xAE\xBE\xE7\xBD\xAE\xE6\x9D\xA5\xE4\xBF\xAE\xE6\x94\xB9\xE6\xAD\xA4\xE6\x96\x87\xE6\x9C\xAC < / c>"
                 "typeOfBeforeTextCorret=0 \r\n";
 
             DWORD written;
@@ -117,6 +118,7 @@ inline void GetDisplayFormat(char* buf, int bufSize)
 }
 inline void GetTextBeforeCountDown(char* buf, int bufSize) { Ini_GetString("displayFormat", "textBeforeCountDown", buf, bufSize, "software went wrong,pls submit a issue or try fix it! "); }
 inline int GettypeOfBeforeTextCorret() {return Ini_GetInt("displayFormat", "typeOfBeforeTextCorret", 0);}
+inline int GettypeOfTimeTextCorret() { return Ini_GetInt("displayFormat", "typeOfTimeTextCorret", 0); }
 
 
 //用于替换GetTextBeforeCountDown的富文本解析
