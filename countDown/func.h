@@ -7,6 +7,49 @@
 #include<string>
 #include<vector>
 
+bool IsAutoStartEnabled();
+void SetAutoStart(bool enable);
+#define REG_AUTOSTART_KEY  L"Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+#define REG_APP_NAME        L"CountdownApp"
+
+bool IsAutoStartEnabled()
+{
+    HKEY hKey;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, REG_AUTOSTART_KEY, 0, KEY_READ, &hKey) != ERROR_SUCCESS)
+        return false;
+
+    WCHAR path[MAX_PATH] = { 0 };
+    DWORD size = sizeof(path);
+    bool exists = (RegQueryValueExW(hKey, REG_APP_NAME, NULL, NULL, (LPBYTE)path, &size) == ERROR_SUCCESS);
+    RegCloseKey(hKey);
+    return exists;
+}
+
+void SetAutoStart(bool enable)
+{
+    HKEY hKey;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, REG_AUTOSTART_KEY, 0, KEY_WRITE, &hKey) != ERROR_SUCCESS)
+        return;
+
+    if (enable)
+    {
+        // 获取自身完整路径
+        WCHAR exePath[MAX_PATH] = { 0 };
+        GetModuleFileNameW(NULL, exePath, MAX_PATH);
+
+        // 带引号，防止路径有空格
+        WCHAR regValue[MAX_PATH + 2] = { 0 };
+        swprintf_s(regValue, L"\"%s\"", exePath);
+
+        RegSetValueExW(hKey, REG_APP_NAME, 0, REG_SZ, (LPBYTE)regValue, (wcslen(regValue) + 1) * sizeof(WCHAR));
+    }
+    else
+    {
+        RegDeleteValueW(hKey, REG_APP_NAME);
+    }
+
+    RegCloseKey(hKey);
+}
 static void GetIniPath(char* path, DWORD size)
 {
     GetModuleFileNameA(NULL, path, size);

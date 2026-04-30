@@ -6,6 +6,8 @@
 // - Documentation        https://dearimgui.com/docs (same as your local docs/ folder).
 // - Introduction, links and more at the top of imgui.cpp
 //这个主要突破了透明问题
+#pragma comment(linker, "/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup")
+#pragma comment(lib, "d3d9.lib") 
 #include "imgui.h"
 #include "imgui_impl_dx9.h"
 #include "imgui_impl_win32.h"
@@ -110,7 +112,7 @@ int main(int, char**)
     ImVec4 clear_color = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
     bool done = false;
     bool showSettings = false;
-
+    static bool autoStart = IsAutoStartEnabled();
     // Main loop
     while (!done)
     {
@@ -300,7 +302,10 @@ int main(int, char**)
                     
                         ImGui::Combo((const char*)u8"标题显示格式",&typeOfBeforeTextCorretAtSetting,typeOf,3);
                         ImGui::InputText((const char*)u8"倒计时标题", charBeforeCountDown, sizeof(charBeforeCountDown));
-                        
+                        if (ImGui::Checkbox((const char*)u8"开机自动启动", &autoStart))
+                        {
+                            SetAutoStart(autoStart); // 勾选/取消勾选 立刻写入注册表生效
+                        }
                     if (ImGui::Button((const char*)u8"保存并应用"))
                     {
                         char iniPath[MAX_PATH];
